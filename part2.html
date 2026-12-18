@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>அரசு உயர்நிலைப் பள்ளி, பாலவாடி - கணிதவியல் வினாடி வினா (பாகம் 2)</title>
+<style>
+  :root {
+    --primary: #1565c0;
+    --primary-dark: #0d47a1;
+    --accent: #ff8f00;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --success: #2e7d32;
+    --error: #c62828;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    text-align: center;
+    padding: 18px 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+  header p { margin: 6px 0 0; font-size: 1rem; opacity: 0.95; }
+
+  .container { max-width: 1150px; margin: 25px auto; padding: 0 15px; }
+
+  .start-card {
+    background: var(--card);
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+  .start-card h2 { color: var(--primary-dark); margin-top: 0; }
+  .count-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .count-btn {
+    padding: 14px 10px;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .count-btn.active, .count-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .start-btn {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 15px 35px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .start-btn:hover { background: #1b5e20; }
+
+  .quiz-layout {
+    display: none;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 850px) {
+    .quiz-layout { grid-template-columns: 1fr; }
+  }
+
+  .question-box {
+    background: var(--card);
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .lesson-badge {
+    background: #e3f2fd;
+    color: var(--primary-dark);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .shuffle-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .shuffle-btn:hover { background: #ef6c00; }
+
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.9em;
+    margin: 0 3px;
+  }
+  .frac span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+  .frac span:last-child { padding: 0 3px; }
+  .overline { text-decoration: overline; }
+
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn {
+    text-align: left;
+    padding: 14px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+  .opt-btn.correct { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: bold; }
+  .opt-btn.wrong { background: #fee2e2; border-color: var(--error); color: #7f1d1d; font-weight: bold; }
+  .opt-btn:disabled { cursor: default; }
+
+  .explanation-box {
+    display: none;
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #fffbeb;
+    border-left: 5px solid #f59e0b;
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+  .explanation-box strong { color: #b45309; }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    gap: 10px;
+  }
+  .nav-btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--primary);
+    color: white;
+  }
+  .nav-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .finish-btn { background: var(--success); }
+
+  .palette-box {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  }
+  .palette-box h3 { margin-top: 0; font-size: 1.05rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+  .score-summary {
+    display: flex;
+    justify-content: space-between;
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .p-btn {
+    padding: 9px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .p-btn.current { outline: 3px solid var(--primary); }
+  .p-btn.p-correct { background: var(--success); color: white; border-color: var(--success); }
+  .p-btn.p-wrong { background: var(--error); color: white; border-color: var(--error); }
+
+  .result-card {
+    display: none;
+    background: var(--card);
+    max-width: 550px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  .result-card h2 { color: var(--primary-dark); }
+  .score-big { font-size: 2.5rem; font-weight: bold; color: var(--success); margin: 15px 0; }
+
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <h1>அரசு உயர்நிலைப் பள்ளி, பாலவாடி</h1>
+  <p>பத்தாம் வகுப்பு கணிதவியல் (பாடம் 5, 6, 7 &amp; 8) - ஒரு மதிப்பெண் வினாக்கள்</p>
+</header>
+
+<div class="container">
+  <div class="start-card" id="start-screen">
+    <h2>பயிற்சி வினாக்களின் எண்ணிக்கையைத் தேர்ந்தெடுக்கவும்</h2>
+    <p>மொத்தமுள்ள 60 கணிதவியல் வினாக்களில் (ஆயத்தொலை வடிவியல், முக்கோணவியல், அளவியல், புள்ளியியலும் நிகழ்தகவும்) எத்தனை வினாக்கள் வேண்டும் என்பதைத் தேர்வு செய்யவும்:</p>
+    <div class="count-grid">
+      <button class="count-btn" onclick="selectCount(10, this)">10 வினாக்கள்</button>
+      <button class="count-btn active" onclick="selectCount(20, this)">20 வினாக்கள்</button>
+      <button class="count-btn" onclick="selectCount(30, this)">30 வினாக்கள்</button>
+      <button class="count-btn" onclick="selectCount(40, this)">40 வினாக்கள்</button>
+      <button class="count-btn" onclick="selectCount(50, this)">50 வினாக்கள்</button>
+      <button class="count-btn" onclick="selectCount(60, this)">அனைத்தும் (60)</button>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">தேர்வைத் தொடங்கவும் ▶</button>
+  </div>
+
+  <div class="quiz-layout" id="quiz-screen">
+    <div class="question-box">
+      <div class="top-bar">
+        <span class="lesson-badge" id="lesson-tag">பாடம்</span>
+        <span style="font-weight:bold;" id="q-counter">வினா 1 / 20</span>
+        <button class="shuffle-btn" onclick="shuffleCurrentQuiz()">🔀 Shuffle (வினா &amp; விருப்பங்கள்)</button>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-list" id="options-list"></div>
+      <div class="explanation-box" id="explanation-box"></div>
+      <div class="nav-buttons">
+        <button class="nav-btn" id="prev-btn" onclick="prevQuestion()">◀ முந்தைய வினா</button>
+        <button class="nav-btn" id="next-btn" onclick="nextQuestion()">அடுத்த வினா ▶</button>
+        <button class="nav-btn finish-btn" id="finish-btn" onclick="showResult()" style="display:none;">தேர்வை முடி ✔</button>
+      </div>
+    </div>
+
+    <div class="palette-box">
+      <h3>வினா எண் பட்டியல் (Question Palette)</h3>
+      <div class="score-summary">
+        <span style="color:var(--success);">✔ சரி: <span id="correct-count">0</span></span>
+        <span style="color:var(--error);">✘ தவறு: <span id="wrong-count">0</span></span>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <button class="nav-btn finish-btn" style="width:100%; margin-top:15px;" onclick="showResult()">மதிப்பெண் பட்டியல் காண்க</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="result-screen">
+    <h2>தேர்வு முடிவுகள்</h2>
+    <p>அரசு உயர்நிலைப் பள்ளி, பாலவாடி - பத்தாம் வகுப்பு கணிதவியல்</p>
+    <div class="score-big" id="final-score">0 / 20</div>
+    <p id="final-percent" style="font-size:1.2rem; font-weight:600;"></p>
+    <button class="start-btn" onclick="location.reload()">மீண்டும் பயிற்சி செய்க ↻</button>
+  </div>
+</div>
+
+<script>
+function frac(n, d) {
+  return '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
+}
+
+const allQuestions = [
+  // Lesson 5: Coordinate Geometry (15 questions)
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "(-5, 0), (0, -5) மற்றும் (5, 0) ஆகிய புள்ளிகளால் அமைக்கப்படும் முக்கோணத்தின் பரப்பு",
+    options: ["0 ச.அலகுகள்", "25 ச.அலகுகள்", "5 ச.அலகுகள்", "எதுவுமில்லை"],
+    ans: 1,
+    exp: "அடிப்பக்கம் b = 5 - (-5) = 10 அலகுகள், உயரம் h = 5 அலகுகள். பரப்பு = (1/2) × 10 × 5 = 25 ச.அலகுகள்."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "ஒரு சுவரின் அருகே நடந்து சென்று கொண்டிருக்கும் ஒரு நபருக்கும் சுவருக்கும் இடையே உள்ள தூரம் 10 அலகுகள். சுவரை Y-அச்சாகக் கருதினால், அந்த நபர் செல்லும் பாதை என்பது",
+    options: ["x = 10", "y = 10", "x = 0", "y = 0"],
+    ans: 0,
+    exp: "Y-அச்சுக்கு (சுவருக்கு) இணையாக 10 அலகுகள் தொலைவில் செல்லும் நேர்க்கோட்டின் சமன்பாடு x = 10."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "x = 11 எனக் கொடுக்கப்பட்ட நேர்க்கோட்டின் சமன்பாடானது",
+    options: ["X-அச்சுக்கு இணை", "Y-அச்சுக்கு இணை", "ஆதிப் புள்ளி வழிச் செல்லும்", "(0, 11) என்ற புள்ளி வழிச் செல்லும்"],
+    ans: 1,
+    exp: "x = c என்ற வடிவில் உள்ள நேர்க்கோடு எப்போதும் Y-அச்சுக்கு இணையாக இருக்கும்."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "(5, 7), (3, p) மற்றும் (6, 6) என்பன ஒரு கோடமைந்தவை எனில், p-யின் மதிப்பு",
+    options: ["3", "6", "9", "12"],
+    ans: 2,
+    exp: "சாய்வுகள் சமம்: (p - 7)/(3 - 5) = (6 - 7)/(6 - 5) ⇒ (p - 7)/(-2) = -1 ⇒ p - 7 = 2 ⇒ p = 9."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "3x - y = 4 மற்றும் x + y = 8 ஆகிய நேர்க்கோடுகள் சந்திக்கும் புள்ளி",
+    options: ["(5, 3)", "(2, 4)", "(3, 5)", "(4, 4)"],
+    ans: 2,
+    exp: "இரு சமன்பாடுகளையும் கூட்ட: 4x = 12 ⇒ x = 3. எனவே y = 8 - 3 = 5. புள்ளி (3, 5)."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "(12, 3), (4, a) என்ற புள்ளிகளை இணைக்கும் கோட்டின் சாய்வு " + frac(1, 8) + " எனில், 'a'-யின் மதிப்பு",
+    options: ["1", "4", "-5", "2"],
+    ans: 3,
+    exp: "(a - 3)/(4 - 12) = 1/8 ⇒ (a - 3)/(-8) = 1/8 ⇒ a - 3 = -1 ⇒ a = 2."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "(0, 0) மற்றும் (-8, 8) என்ற புள்ளிகளை இணைக்கும் கோட்டிற்குச் செங்குத்தான கோட்டின் சாய்வு",
+    options: ["-1", "1", frac(1, 3), "-8"],
+    ans: 1,
+    exp: "கோட்டின் சாய்வு m<sub>1</sub> = (8 - 0)/(-8 - 0) = -1. செங்குத்துக் கோட்டின் சாய்வு m<sub>2</sub> = -1/m<sub>1</sub> = 1."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "கோட்டுத்துண்டு PQ-யின் சாய்வு " + frac(1, "√3") + " எனில், PQ-க்கு செங்குத்தான இரு சம வெட்டியின் சாய்வு",
+    options: ["√3", "-√3", frac(1, "√3"), "0"],
+    ans: 1,
+    exp: "செங்குத்துக் கோட்டின் சாய்வு m<sub>2</sub> = -1 / (1/√3) = -√3."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "Y அச்சில் அமையும் புள்ளி A-யின் செங்குத்துத் தொலைவு 8 மற்றும் X அச்சில் அமையும் புள்ளி B-யின் கிடைமட்டத் தொலைவு 5 எனில், AB என்ற நேர்க்கோட்டின் சமன்பாடு",
+    options: ["8x + 5y = 40", "8x - 5y = 40", "x = 8", "y = 5"],
+    ans: 0,
+    exp: "x-வெட்டுத்துண்டு a = 5, y-வெட்டுத்துண்டு b = 8. சமன்பாடு: x/5 + y/8 = 1 ⇒ 8x + 5y = 40."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "7x - 3y + 4 = 0 என்ற நேர்க்கோட்டிற்குச் செங்குத்தாகவும், ஆதிப்புள்ளி வழிச் செல்லும் நேர்க்கோட்டின் சமன்பாடு",
+    options: ["7x - 3y + 4 = 0", "3x - 7y + 4 = 0", "3x + 7y = 0", "7x - 3y = 0"],
+    ans: 2,
+    exp: "7x - 3y + 4 = 0-க்குச் செங்குத்தான கோடு 3x + 7y + k = 0. ஆதிப்புள்ளி (0,0) வழிச் செல்வதால் k = 0 ⇒ 3x + 7y = 0."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "(i) l<sub>1</sub> : 3y = 4x + 5 (ii) l<sub>2</sub> : 4y = 3x - 1 (iii) l<sub>3</sub> : 4y + 3x = 7 (iv) l<sub>4</sub> : 4x + 3y = 2 எனக் கொடுக்கப்பட்ட நான்கு நேர்க்கோடுகளுக்குக் கீழ்க்கண்ட கூற்றுகளில் எது உண்மை?",
+    options: ["l<sub>1</sub> மற்றும் l<sub>2</sub> செங்குத்தானவை", "l<sub>1</sub> மற்றும் l<sub>4</sub> இணையானவை", "l<sub>2</sub> மற்றும் l<sub>4</sub> செங்குத்தானவை", "l<sub>2</sub> மற்றும் l<sub>3</sub> இணையானவை"],
+    ans: 2,
+    exp: "l<sub>2</sub>-ன் சாய்வு m<sub>2</sub> = 3/4 மற்றும் l<sub>4</sub>-ன் சாய்வு m<sub>4</sub> = -4/3. இங்கு m<sub>2</sub> × m<sub>4</sub> = -1 என்பதால் l<sub>2</sub> மற்றும் l<sub>4</sub> செங்குத்தானவை."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "8y = 4x + 21 என்ற நேர்க்கோட்டின் சமன்பாட்டிற்குக் கீழ்க்கண்டவற்றில் எது உண்மை?",
+    options: ["சாய்வு 0.5 மற்றும் y வெட்டுத்துண்டு 2.6", "சாய்வு 5 மற்றும் y வெட்டுத்துண்டு 1.6", "சாய்வு 0.5 மற்றும் y வெட்டுத்துண்டு 1.6", "சாய்வு 5 மற்றும் y வெட்டுத்துண்டு 2.6"],
+    ans: 0,
+    exp: "y = (4/8)x + 21/8 ⇒ y = 0.5x + 2.625. எனவே சாய்வு 0.5 மற்றும் y-வெட்டுத்துண்டு 2.6."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "ஒரு நாற்கரமானது ஒரு சரிவகமாக அமையத் தேவையான நிபந்தனை",
+    options: ["இரு பக்கங்கள் இணை", "இரு பக்கங்கள் இணை மற்றும் இரு பக்கங்கள் இணையற்றவை", "எதிரெதிர் பக்கங்கள் இணை", "அனைத்துப் பக்கங்களும் சமம்"],
+    ans: 1,
+    exp: "ஒரு சோடி எதிர்ப்பக்கங்கள் இணையாகவும் மற்றொரு சோடி எதிர்ப்பக்கங்கள் இணையற்றதாகவும் இருந்தால் அது சரிவகம் ஆகும்."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "சாய்வைப் பயன்படுத்தி நாற்கரமானது ஓர் இணைகரமாக உள்ளது எனக் கூற நாம் காண வேண்டியவை",
+    options: ["இரு பக்கங்களின் சாய்வுகள்", "இரு சோடி எதிர் பக்கங்களின் சாய்வுகள்", "அனைத்துப் பக்கங்களின் நீளங்கள்", "இரு பக்கங்களின் சாய்வுகள் மற்றும் நீளங்கள்"],
+    ans: 1,
+    exp: "இரு சோடி எதிர்ப்பக்கங்களின் சாய்வுகள் சமம் என நிறுவினால் அது இணைகரம் ஆகும்."
+  },
+  {
+    lesson: "5. ஆயத்தொலை வடிவியல்",
+    q: "(2, 1)-ஐ வெட்டுப் புள்ளியாகக் கொண்ட இரு நேர்க்கோடுகள்",
+    options: ["x - y - 3 = 0; 3x - y - 7 = 0", "x + y = 3; 3x + y = 7", "3x + y = 3; x + y = 7", "x + 3y - 3 = 0; x - y - 7 = 0"],
+    ans: 1,
+    exp: "x = 2, y = 1 எனப் பிரதியிட: 2 + 1 = 3 மற்றும் 3(2) + 1 = 7. எனவே x + y = 3; 3x + y = 7."
+  },
+
+  // Lesson 6: Trigonometry (15 questions)
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "sin<sup>2</sup>θ + " + frac(1, "1 + tan<sup>2</sup>θ") + "-ன் மதிப்பு",
+    options: ["tan<sup>2</sup>θ", "1", "cot<sup>2</sup>θ", "0"],
+    ans: 1,
+    exp: "1/(1 + tan<sup>2</sup>θ) = 1/sec<sup>2</sup>θ = cos<sup>2</sup>θ. எனவே sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "tanθ cosec<sup>2</sup>θ - tanθ-ன் மதிப்பு",
+    options: ["secθ", "cot<sup>2</sup>θ", "sinθ", "cotθ"],
+    ans: 3,
+    exp: "tanθ(cosec<sup>2</sup>θ - 1) = tanθ · cot<sup>2</sup>θ = cotθ."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "(sinα + cosecα)<sup>2</sup> + (cosα + secα)<sup>2</sup> = k + tan<sup>2</sup>α + cot<sup>2</sup>α எனில் k-ன் மதிப்பு",
+    options: ["9", "7", "5", "3"],
+    ans: 1,
+    exp: "(sin<sup>2</sup>α + cos<sup>2</sup>α) + 2 + 2 + (1 + cot<sup>2</sup>α) + (1 + tan<sup>2</sup>α) = 7 + tan<sup>2</sup>α + cot<sup>2</sup>α ⇒ k = 7."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "sinθ + cosθ = a மற்றும் secθ + cosecθ = b எனில் b(a<sup>2</sup> - 1)-ன் மதிப்பு",
+    options: ["2a", "3a", "0", "2ab"],
+    ans: 0,
+    exp: "a<sup>2</sup> - 1 = 2sinθcosθ. b = (sinθ + cosθ)/(sinθcosθ) = a/(sinθcosθ). எனவே b(a<sup>2</sup> - 1) = 2a."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "5x = secθ மற்றும் " + frac(5, "x") + " = tanθ எனில் x<sup>2</sup> - " + frac(1, "x<sup>2</sup>") + "-ன் மதிப்பு",
+    options: ["25", frac(1, 25), "5", "1"],
+    ans: 1,
+    exp: "25(x<sup>2</sup> - 1/x<sup>2</sup>) = sec<sup>2</sup>θ - tan<sup>2</sup>θ = 1 ⇒ x<sup>2</sup> - 1/x<sup>2</sup> = 1/25."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "sinθ = cosθ எனில் 2tan<sup>2</sup>θ + sin<sup>2</sup>θ - 1-ன் மதிப்பு",
+    options: [frac(-3, 2), frac(3, 2), frac(2, 3), frac(-2, 3)],
+    ans: 1,
+    exp: "sinθ = cosθ ⇒ θ = 45°. எனவே 2(1)<sup>2</sup> + (1/√2)<sup>2</sup> - 1 = 2 + 1/2 - 1 = 3/2."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "x = a tanθ மற்றும் y = b secθ எனில்",
+    options: [frac("y<sup>2</sup>", "b<sup>2</sup>") + " - " + frac("x<sup>2</sup>", "a<sup>2</sup>") + " = 1", frac("x<sup>2</sup>", "a<sup>2</sup>") + " - " + frac("y<sup>2</sup>", "b<sup>2</sup>") + " = 1", frac("x<sup>2</sup>", "a<sup>2</sup>") + " + " + frac("y<sup>2</sup>", "b<sup>2</sup>") + " = 1", frac("x<sup>2</sup>", "a<sup>2</sup>") + " - " + frac("y<sup>2</sup>", "b<sup>2</sup>") + " = 0"],
+    ans: 0,
+    exp: "sec<sup>2</sup>θ - tan<sup>2</sup>θ = 1 ⇒ y<sup>2</sup>/b<sup>2</sup> - x<sup>2</sup>/a<sup>2</sup> = 1."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "(1 + tanθ + secθ)(1 + cotθ - cosecθ)-ன் மதிப்பு",
+    options: ["0", "1", "2", "-1"],
+    ans: 2,
+    exp: "sinθ, cosθ வடிவில் மாற்றிச் சுருக்கினால் [(sinθ + cosθ)<sup>2</sup> - 1] / (sinθcosθ) = 2 எனக் கிடைக்கும்."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "a cotθ + b cosecθ = p மற்றும் b cotθ + a cosecθ = q எனில் p<sup>2</sup> - q<sup>2</sup>-ன் மதிப்பு",
+    options: ["a<sup>2</sup> - b<sup>2</sup>", "b<sup>2</sup> - a<sup>2</sup>", "a<sup>2</sup> + b<sup>2</sup>", "b - a"],
+    ans: 1,
+    exp: "p<sup>2</sup> - q<sup>2</sup> = b<sup>2</sup>(cosec<sup>2</sup>θ - cot<sup>2</sup>θ) - a<sup>2</sup>(cosec<sup>2</sup>θ - cot<sup>2</sup>θ) = b<sup>2</sup> - a<sup>2</sup>."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "ஒரு கோபுரத்தின் உயரத்திற்கும் அதன் நிழலின் நீளத்திற்கும் உள்ள விகிதம் √3 : 1, எனில் சூரியனைக் காணும் ஏற்றக்கோண அளவானது",
+    options: ["45°", "30°", "90°", "60°"],
+    ans: 3,
+    exp: "tanθ = உயரம் / நிழல் = √3 / 1 = √3 ⇒ θ = 60°."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "ஒரு மின் கம்பமானது அதன் அடியில் சமதளப் பரப்பில் உள்ள ஒரு புள்ளியில் 30° கோணத்தை ஏற்படுத்துகிறது. முதல் புள்ளிக்கு 'b' மீ உயரத்தில் உள்ள இரண்டாவது புள்ளியிலிருந்து மின்கம்பத்தின் அடிக்கு இறக்கக்கோணம் 60° எனில் மின் கம்பத்தின் உயரமானது (மீட்டரில்)",
+    options: ["√3b", frac("b", 3), frac("b", 2), frac("b", "√3")],
+    ans: 1,
+    exp: "tan30° = h/x மற்றும் tan60° = b/x ⇒ h/b = tan30°/tan60° = (1/√3)/√3 = 1/3 ⇒ h = b/3."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "ஒரு கோபுரத்தின் உயரம் 60 மீ ஆகும். சூரியனை காணும் ஏற்றக்கோணம் 30°-லிருந்து 45° ஆக உயரும்போது கோபுரத்தின் நிழலானது x மீ குறைகிறது எனில், x-ன் மதிப்பு",
+    options: ["41.92 மீ", "43.92 மீ", "43 மீ", "45.6 மீ"],
+    ans: 1,
+    exp: "x = 60(cot30° - cot45°) = 60(√3 - 1) = 60(1.732 - 1) = 60 × 0.732 = 43.92 மீ."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "பல அடுக்குக் கட்டடத்தின் உச்சியிலிருந்து 20 மீ உயரமுள்ள கட்டடத்தின் உச்சி, அடி ஆகியவற்றின் இறக்கக்கோணங்கள் முறையே 30° மற்றும் 60° எனில் பல அடுக்குக் கட்டடத்தின் உயரம் மற்றும் இரு கட்டடங்களுக்கு இடையேயுள்ள தொலைவானது (மீட்டரில்)",
+    options: ["20, 10√3", "30, 5√3", "20, 10", "30, 10√3"],
+    ans: 3,
+    exp: "உயரம் = 30 மீ மற்றும் கட்டடங்களுக்கு இடைப்பட்ட தொலைவு = 10√3 மீ."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "இரண்டு நபர்களுக்கு இடைப்பட்ட தொலைவு x மீ ஆகும். முதல் நபரின் உயரமானது இரண்டாவது நபரின் உயரத்தைப் போல இரு மடங்காக உள்ளது. அவர்களுக்கு இடைப்பட்ட தொலைவு நேர்கோட்டின் மையப் புள்ளியிலிருந்து இரு நபர்களின் உச்சியின் ஏற்றக் கோணங்கள் நிரப்புக்கோணங்கள் எனில், குட்டையாக உள்ள நபரின் உயரம் (மீட்டரில்)",
+    options: ["√2x", frac("x", "2√2"), frac("x", "√2"), "2x"],
+    ans: 1,
+    exp: "tanθ = h/(x/2) மற்றும் cotθ = 2h/(x/2). பெருக்க: 1 = 8h<sup>2</sup>/x<sup>2</sup> ⇒ h = x/(2√2)."
+  },
+  {
+    lesson: "6. முக்கோணவியல்",
+    q: "ஓர் ஏரியின் மேலே h மீ உயரத்தில் உள்ள ஒரு புள்ளியிலிருந்து மேகத்திற்கு உள்ள ஏற்றக்கோணம் β. மேக பிம்பத்தின் இறக்கக்கோணம் 45° எனில், ஏரியில் இருந்து மேகத்திற்கு உள்ள உயரமானது (மீட்டரில்)",
+    options: [frac("h(1 + tanβ)", "1 - tanβ"), frac("h(1 - tanβ)", "1 + tanβ"), "h tan(45° - β)", "இவை ஒன்றும் இல்லை"],
+    ans: 0,
+    exp: "முக்கோணவியல் விகிதங்களைச் சமப்படுத்தித் தீர்க்க உயரம் H = h(1 + tanβ)/(1 - tanβ)."
+  },
+
+  // Lesson 7: Mensuration (15 questions)
+  {
+    lesson: "7. அளவியல்",
+    q: "15 செ.மீ உயரமும் 16 செ.மீ விட்டமும் கொண்ட ஒரு நேர்வட்டக் கூம்பின் வளைபரப்பு",
+    options: ["60π ச.செ.மீ", "68π ச.செ.மீ", "120π ச.செ.மீ", "136π ச.செ.மீ"],
+    ans: 3,
+    exp: "r = 8, h = 15 ⇒ சாயுயரம் l = √(8<sup>2</sup> + 15<sup>2</sup>) = 17. வளைபரப்பு = πrl = π × 8 × 17 = 136π ச.செ.மீ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "r அலகுகள் ஆரம் உடைய இரு சம அரைக்கோளங்களின் அடிப்பகுதிகள் இணைக்கப்படும் போது உருவாகும் திண்மத்தின் புறப்பரப்பு",
+    options: ["4πr<sup>2</sup> ச.அ", "6πr<sup>2</sup> ச.அ", "3πr<sup>2</sup> ச.அ", "8πr<sup>2</sup> ச.அ"],
+    ans: 0,
+    exp: "இரு சம அரைக்கோளங்களை இணைத்தால் முழு கோளம் கிடைக்கும். அதன் புறப்பரப்பு = 4πr<sup>2</sup> ச.அ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "ஆரம் 5 செ.மீ மற்றும் சாயுயரம் 13 செ.மீ உடைய நேர்வட்டக் கூம்பின் உயரம்",
+    options: ["12 செ.மீ", "10 செ.மீ", "13 செ.மீ", "5 செ.மீ"],
+    ans: 0,
+    exp: "h = √(l<sup>2</sup> - r<sup>2</sup>) = √(13<sup>2</sup> - 5<sup>2</sup>) = √(169 - 25) = √144 = 12 செ.மீ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "ஓர் உருளையின் உயரத்தை மாற்றாமல் அதன் ஆரத்தைப் பாதியாகக் கொண்டு புதிய உருளை உருவாக்கப்படுகிறது. புதிய மற்றும் முந்தைய உருளைகளின் கன அளவுகளின் விகிதம்",
+    options: ["1 : 2", "1 : 4", "1 : 6", "1 : 8"],
+    ans: 1,
+    exp: "V<sub>1</sub> : V<sub>2</sub> = π(r/2)<sup>2</sup>h : πr<sup>2</sup>h = 1/4 : 1 = 1 : 4."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "ஓர் உருளையின் ஆரம் அதன் உயரத்தில் மூன்றில் ஒரு பங்கு எனில், அதன் மொத்தப் புறப்பரப்பு",
+    options: [frac("9πh<sup>2</sup>", 8) + " ச.அ", "24πh<sup>2</sup> ச.அ", frac("8πh<sup>2</sup>", 9) + " ச.அ", frac("56πh<sup>2</sup>", 9) + " ச.அ"],
+    ans: 2,
+    exp: "r = h/3. மொத்தப் புறப்பரப்பு = 2πr(h + r) = 2π(h/3)(h + h/3) = 8πh<sup>2</sup>/9 ச.அ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "ஓர் உள்ளீடற்ற உருளையின் வெளிப்புற மற்றும் உட்புற ஆரங்களின் கூடுதல் 14 செ.மீ மற்றும் அதன் தடிமன் 4 செ.மீ ஆகும். உருளையின் உயரம் 20 செ.மீ எனில், அதனை உருவாக்கப் பயன்பட்ட பொருளின் கன அளவு",
+    options: ["5600π க.செ.மீ", "1120π க.செ.மீ", "56π க.செ.மீ", "3600π க.செ.மீ"],
+    ans: 1,
+    exp: "R + r = 14, R - r = 4, h = 20. கன அளவு = π(R+r)(R-r)h = π × 14 × 4 × 20 = 1120π க.செ.மீ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "ஒரு கூம்பின் அடிப்புற ஆரம் மும்மடங்காகவும் உயரம் இரு மடங்காகவும் மாறினால் கன அளவு எத்தனை மடங்காக மாறும்?",
+    options: ["6 மடங்கு", "18 மடங்கு", "12 மடங்கு", "மாற்றமில்லை"],
+    ans: 1,
+    exp: "புதிய கன அளவு = (1/3)π(3r)<sup>2</sup>(2h) = 18 × (1/3)πr<sup>2</sup>h. எனவே 18 மடங்காக மாறும்."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "ஓர் அரைக்கோளத்தின் மொத்தப் பரப்பு அதன் ஆரத்தினுடைய வர்க்கத்தின் ______ மடங்காகும்.",
+    options: ["π", "4π", "3π", "2π"],
+    ans: 2,
+    exp: "அரைக்கோளத்தின் மொத்தப் பரப்பு = 3πr<sup>2</sup>. எனவே r<sup>2</sup>-ன் 3π மடங்காகும்."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "x செ.மீ ஆரமுள்ள ஒரு திண்மக் கோளம் அதே ஆரமுள்ள ஒரு கூம்பாக மாற்றப்படுகிறது எனில், கூம்பின் உயரம்",
+    options: ["3x செ.மீ", "x செ.மீ", "4x செ.மீ", "2x செ.மீ"],
+    ans: 2,
+    exp: "(1/3)πx<sup>2</sup>h = (4/3)πx<sup>3</sup> ⇒ h = 4x செ.மீ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "16 செ.மீ உயரமுள்ள ஒரு நேர்வட்டக் கூம்பின் இடைக்கண்ட ஆரங்கள் 8 செ.மீ மற்றும் 20 செ.மீ எனில், அதன் கன அளவு",
+    options: ["3328π க.செ.மீ", "3228π க.செ.மீ", "3240π க.செ.மீ", "3340π க.செ.மீ"],
+    ans: 0,
+    exp: "V = (1/3)π(16)(20<sup>2</sup> + 8<sup>2</sup> + 20×8) = (16/3)π(400 + 64 + 160) = (16/3)π(624) = 3328π க.செ.மீ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "கீழ்க்காணும் எந்த இரு உருவங்களை இணைத்தால் ஓர் இறகுபந்தின் வடிவம் கிடைக்கும்?",
+    options: ["உருளை மற்றும் கோளம்", "அரைக்கோளம் மற்றும் கூம்பு", "கோளம் மற்றும் கூம்பு", "கூம்பின் இடைக்கண்டம் மற்றும் அரைக்கோளம்"],
+    ans: 3,
+    exp: "இறகுபந்து (Shuttlecock) என்பது கூம்பின் இடைக்கண்டம் மற்றும் அரைக்கோளம் இணைந்த வடிவமாகும்."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "r<sub>1</sub> அலகுகள் ஆரமுள்ள ஒரு கோளப்பந்து உருக்கப்பட்டு r<sub>2</sub> அலகுகள் ஆரமுடைய 8 சமகோள பந்துகளாக ஆக்கப்படுகிறது எனில், r<sub>1</sub> : r<sub>2</sub>",
+    options: ["2 : 1", "1 : 2", "4 : 1", "1 : 4"],
+    ans: 0,
+    exp: "(4/3)πr<sub>1</sub><sup>3</sup> = 8 × (4/3)πr<sub>2</sub><sup>3</sup> ⇒ (r<sub>1</sub>/r<sub>2</sub>)<sup>3</sup> = 8 ⇒ r<sub>1</sub> : r<sub>2</sub> = 2 : 1."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "1 செ.மீ ஆரமும் 5 செ.மீ உயரமும் கொண்ட ஒரு மர உருளையிலிருந்து அதிகபட்சக் கன அளவு கொண்ட கோளம் வெட்டி எடுக்கப்படுகிறது எனில், அதன் கன அளவு (க.செ.மீ-ல்)",
+    options: [frac(4, 3) + "π", frac(10, 3) + "π", "5π", frac(20, 3) + "π"],
+    ans: 0,
+    exp: "கோளத்தின் அதிகபட்ச ஆரம் r = 1 செ.மீ. கன அளவு = (4/3)π(1)<sup>3</sup> = (4/3)π க.செ.மீ."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "இடைக்கண்டத்தை ஒரு பகுதியாகக் கொண்ட ஒரு கூம்பின் உயரம் மற்றும் ஆரம் முறையே h<sub>1</sub> அலகுகள் மற்றும் r<sub>1</sub> அலகுகள் ஆகும். இடைக்கண்டத்தின் உயரம் மற்றும் சிறிய பக்க ஆரம் முறையே h<sub>2</sub> அலகுகள் மற்றும் r<sub>2</sub> அலகுகள் மற்றும் h<sub>2</sub> : h<sub>1</sub> = 1 : 2 எனில், r<sub>2</sub> : r<sub>1</sub>-ன் மதிப்பு",
+    options: ["1 : 3", "1 : 2", "2 : 1", "3 : 1"],
+    ans: 1,
+    exp: "வடிவொத்த முக்கோணப் பண்பின்படி h<sub>2</sub> : h<sub>1</sub> = 1 : 2 எனில் r<sub>2</sub> : r<sub>1</sub> = 1 : 2."
+  },
+  {
+    lesson: "7. அளவியல்",
+    q: "சமமான விட்டம் மற்றும் உயரம் உடைய ஓர் உருளை, ஒரு கூம்பு மற்றும் ஒரு கோளத்தின் கன அளவுகளின் விகிதம்",
+    options: ["1 : 2 : 3", "2 : 1 : 3", "1 : 3 : 2", "3 : 1 : 2"],
+    ans: 3,
+    exp: "h = 2r. விகிதம் = πr<sup>2</sup>(2r) : (1/3)πr<sup>2</sup>(2r) : (4/3)πr<sup>3</sup> = 2 : 2/3 : 4/3 = 3 : 1 : 2."
+  },
+
+  // Lesson 8: Statistics & Probability (15 questions)
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "கீழே கொடுக்கப்பட்டவைகளில் எது பரவல் அளவை இல்லை?",
+    options: ["வீச்சு", "திட்டவிலக்கம்", "கூட்டுச் சராசரி", "விலக்க வர்க்கச் சராசரி"],
+    ans: 2,
+    exp: "கூட்டுச் சராசரி என்பது மையப்போக்கு அளவை ஆகும்; பரவல் அளவை அல்ல."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "8, 8, 8, 8, 8, …, 8 ஆகிய தரவின் வீச்சு",
+    options: ["0", "1", "8", "3"],
+    ans: 0,
+    exp: "வீச்சு R = L - S = 8 - 8 = 0."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "சராசரியிலிருந்து கிடைக்கப் பெற்ற தரவுப் புள்ளிகளுடைய விலக்கங்களின் கூடுதலானது",
+    options: ["எப்பொழுதும் மிகை எண்", "எப்பொழுதும் குறை எண்", "பூச்சியம்", "பூச்சியமற்ற முழுக்கள்"],
+    ans: 2,
+    exp: "Σ(x<sub>i</sub> - x̄) = 0 (எப்போதும் பூச்சியம்)."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "100 தரவுப் புள்ளிகளின் சராசரி 40 மற்றும் திட்டவிலக்கம் 3 எனில், தரவுகளின் வர்க்கங்களின் கூடுதலானது",
+    options: ["40000", "160900", "160000", "30000"],
+    ans: 1,
+    exp: "σ<sup>2</sup> = (Σx<sup>2</sup>/n) - x̄<sup>2</sup> ⇒ 9 = (Σx<sup>2</sup>/100) - 1600 ⇒ Σx<sup>2</sup> = 1609 × 100 = 160900."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "முதல் 20 இயல் எண்களின் விலக்க வர்க்கச் சராசரியானது",
+    options: ["32.25", "44.25", "33.25", "30"],
+    ans: 2,
+    exp: "σ<sup>2</sup> = (n<sup>2</sup> - 1)/12 = (400 - 1)/12 = 399/12 = 33.25."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "ஒரு தரவின் திட்டவிலக்கமானது 3. ஒவ்வொரு மதிப்பையும் 5-ஆல் பெருக்கினால் கிடைக்கும் புதிய தரவின் விலக்க வர்க்கச் சராசரியானது",
+    options: ["3", "15", "5", "225"],
+    ans: 3,
+    exp: "புதிய திட்டவிலக்கம் = 3 × 5 = 15. புதிய விலக்க வர்க்கச் சராசரி = 15<sup>2</sup> = 225."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "x, y, z ஆகியவற்றின் திட்டவிலக்கம் p எனில், 3x + 5, 3y + 5, 3z + 5 ஆகியவற்றின் திட்டவிலக்கமானது",
+    options: ["3p + 5", "3p", "p + 5", "9p + 15"],
+    ans: 1,
+    exp: "ஒவ்வொரு தரவையும் 3-ஆல் பெருக்கும்போது திட்டவிலக்கமும் 3 மடங்காகும் (3p). கூட்டினால் மாறாது."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "ஒரு தரவின் சராசரி மற்றும் மாறுபாட்டுக் கெழு முறையே 4 மற்றும் 87.5% எனில் திட்டவிலக்கமானது",
+    options: ["3.5", "3", "4.5", "2.5"],
+    ans: 0,
+    exp: "σ = (C.V × x̄) / 100 = (87.5 × 4) / 100 = 350 / 100 = 3.5."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "கொடுக்கப்பட்டவைகளில் எது தவறானது?",
+    options: ["P(A) > 1", "0 ≤ P(A) ≤ 1", "P(ϕ) = 0", "P(A) + P(<span class='overline'>A</span>) = 1"],
+    ans: 0,
+    exp: "எந்தவொரு நிகழ்ச்சியின் நிகழ்தகவும் 1-ஐ விட அதிகமாக இருக்காது. எனவே P(A) > 1 தவறானது."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "p சிவப்பு, q நீல, r பச்சை நிறக் கூழாங்கற்கள் உள்ள ஒரு குடுவையில் இருந்து ஒரு சிவப்பு கூழாங்கல் எடுப்பதற்கான நிகழ்தகவானது",
+    options: [frac("q", "p + q + r"), frac("p", "p + q + r"), frac("p + q", "p + q + r"), frac("p + r", "p + q + r")],
+    ans: 1,
+    exp: "மொத்த கற்கள் = p + q + r. சிவப்பு கற்கள் = p. நிகழ்தகவு = p / (p + q + r)."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "ஒரு புத்தகத்திலிருந்து சமவாய்ப்பு முறையில் ஒரு பக்கம் தேர்ந்தெடுக்கப்படுகிறது. அந்தப் பக்க எண்ணின் ஒன்றாம் இட மதிப்பானது 7-ஐ விடக் குறைவாக இருப்பதற்கான நிகழ்தகவானது",
+    options: [frac(3, 10), frac(7, 10), frac(3, 9), frac(7, 9)],
+    ans: 1,
+    exp: "ஒன்றாம் இலக்க எண்கள் {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}. 7-ஐ விடக் குறைவானவை {0,1,2,3,4,5,6} (7 எண்கள்). நிகழ்தகவு = 7/10."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "ஒரு நபருக்கு வேலை கிடைப்பதற்கான நிகழ்தகவானது " + frac("x", 3) + ". வேலை கிடைக்காமல் இருப்பதற்கான நிகழ்தகவு " + frac(2, 3) + " எனில் x-யின் மதிப்பானது",
+    options: ["2", "1", "3", "1.5"],
+    ans: 1,
+    exp: "x/3 + 2/3 = 1 ⇒ x/3 = 1/3 ⇒ x = 1."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "கமலம், குலுக்கல் போட்டியில் கலந்துகொண்டாள். அங்கு மொத்தம் 135 சீட்டுகள் விற்கப்பட்டன. கமலம் வெற்றி பெறுவதற்கான வாய்ப்பு " + frac(1, 9) + " எனில், கமலம் வாங்கிய சீட்டுகளின் எண்ணிக்கை",
+    options: ["5", "10", "15", "20"],
+    ans: 2,
+    exp: "n(A) / 135 = 1 / 9 ⇒ n(A) = 135 / 9 = 15."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "ஆங்கில எழுத்துகள் {a, b, …, z}-யிலிருந்து ஓர் எழுத்து சமவாய்ப்பு முறையில் தேர்வு செய்யப்படுகிறது. அந்த எழுத்து x-க்கு முந்தைய எழுத்துகளில் ஒன்றாக இருப்பதற்கான நிகழ்தகவு",
+    options: [frac(12, 13), frac(1, 13), frac(23, 26), frac(3, 26)],
+    ans: 2,
+    exp: "மொத்த எழுத்துகள் = 26. x-க்கு முந்தைய எழுத்துகள் (a முதல் w வரை) = 23. நிகழ்தகவு = 23/26."
+  },
+  {
+    lesson: "8. புள்ளியியலும் நிகழ்தகவும்",
+    q: "ஒரு பணப்பையில் ₹ 2000 நோட்டுகள் 10-ம், ₹ 500 நோட்டுகள் 15-ம், ₹ 200 நோட்டுகள் 25-ம் உள்ளன. ஒரு நோட்டு சமவாய்ப்பு முறையில் எடுக்கப்படுகின்றது எனில், அந்த நோட்டு ₹ 500 நோட்டாகவோ அல்லது ₹ 200 நோட்டாகவோ இருப்பதற்கான நிகழ்தகவு என்ன?",
+    options: [frac(1, 5), frac(3, 10), frac(2, 3), frac(4, 5)],
+    ans: 3,
+    exp: "மொத்த நோட்டுகள் = 10 + 15 + 25 = 50. ₹500 அல்லது ₹200 நோட்டுகள் = 15 + 25 = 40. நிகழ்தகவு = 40/50 = 4/5."
+  }
+];
+
+let selectedCount = 20;
+let activeQuestions = [];
+let currentIndex = 0;
+let userAnswers = [];
+
+function selectCount(count, btn) {
+  selectedCount = count;
+  document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function prepareQuestion(qObj) {
+  const indexedOpts = qObj.options.map((text, idx) => ({ text: text, isCorrect: idx === qObj.ans }));
+  shuffleArray(indexedOpts);
+  return {
+    lesson: qObj.lesson,
+    q: qObj.q,
+    options: indexedOpts.map(o => o.text),
+    ans: indexedOpts.findIndex(o => o.isCorrect),
+    exp: qObj.exp
+  };
+}
+
+function startQuiz() {
+  const pool = shuffleArray([...allQuestions]).slice(0, selectedCount);
+  activeQuestions = pool.map(prepareQuestion);
+  userAnswers = new Array(activeQuestions.length).fill(null);
+  currentIndex = 0;
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'grid';
+  updateScoreDisplay();
+  renderPalette();
+  renderQuestion();
+}
+
+function shuffleCurrentQuiz() {
+  const pool = shuffleArray([...allQuestions]).slice(0, selectedCount);
+  activeQuestions = pool.map(prepareQuestion);
+  userAnswers = new Array(activeQuestions.length).fill(null);
+  currentIndex = 0;
+  updateScoreDisplay();
+  renderPalette();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = activeQuestions[currentIndex];
+  document.getElementById('lesson-tag').textContent = item.lesson;
+  document.getElementById('q-counter').textContent = 'வினா ' + (currentIndex + 1) + ' / ' + activeQuestions.length;
+  document.getElementById('q-text').innerHTML = (currentIndex + 1) + '. ' + item.q;
+
+  const optContainer = document.getElementById('options-list');
+  optContainer.innerHTML = '';
+  const labels = ['(அ)', '(ஆ)', '(இ)', '(ஈ)'];
+
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = '<strong>' + labels[idx] + '</strong> <span>' + opt + '</span>';
+    btn.onclick = () => handleAnswer(idx);
+
+    if (userAnswers[currentIndex] !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('correct');
+      if (idx === userAnswers[currentIndex] && idx !== item.ans) btn.classList.add('wrong');
+    }
+    optContainer.appendChild(btn);
+  });
+
+  const expBox = document.getElementById('explanation-box');
+  if (userAnswers[currentIndex] !== null && userAnswers[currentIndex] !== item.ans) {
+    expBox.style.display = 'block';
+    expBox.innerHTML = '<strong>சரியான விடை:</strong> ' + labels[item.ans] + ' ' + item.options[item.ans] + '<br><strong>விளக்கம்:</strong> ' + item.exp;
+  } else {
+    expBox.style.display = 'none';
+  }
+
+  document.getElementById('prev-btn').disabled = currentIndex === 0;
+  document.getElementById('next-btn').style.display = currentIndex === activeQuestions.length - 1 ? 'none' : 'inline-block';
+  document.getElementById('finish-btn').style.display = currentIndex === activeQuestions.length - 1 ? 'inline-block' : 'none';
+  updatePaletteHighlight();
+}
+
+function handleAnswer(selectedIdx) {
+  if (userAnswers[currentIndex] !== null) return;
+  userAnswers[currentIndex] = selectedIdx;
+  const isCorrect = selectedIdx === activeQuestions[currentIndex].ans;
+
+  if (isCorrect) {
+    playApplause();
+    launchConfetti();
+  }
+  updateScoreDisplay();
+  renderPalette();
+  renderQuestion();
+}
+
+function updateScoreDisplay() {
+  let c = 0, w = 0;
+  userAnswers.forEach((ans, i) => {
+    if (ans !== null) {
+      if (ans === activeQuestions[i].ans) c++;
+      else w++;
+    }
+  });
+  document.getElementById('correct-count').textContent = c;
+  document.getElementById('wrong-count').textContent = w;
+}
+
+function renderPalette() {
+  const grid = document.getElementById('palette-grid');
+  grid.innerHTML = '';
+  activeQuestions.forEach((_, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'p-btn';
+    btn.textContent = idx + 1;
+    if (userAnswers[idx] !== null) {
+      btn.classList.add(userAnswers[idx] === activeQuestions[idx].ans ? 'p-correct' : 'p-wrong');
+    }
+    if (idx === currentIndex) btn.classList.add('current');
+    btn.onclick = () => { currentIndex = idx; renderQuestion(); };
+    grid.appendChild(btn);
+  });
+}
+
+function updatePaletteHighlight() {
+  document.querySelectorAll('.p-btn').forEach((b, i) => {
+    b.classList.toggle('current', i === currentIndex);
+  });
+}
+
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function nextQuestion() { if (currentIndex < activeQuestions.length - 1) { currentIndex++; renderQuestion(); } }
+
+function showResult() {
+  let score = 0;
+  userAnswers.forEach((ans, i) => { if (ans === activeQuestions[i].ans) score++; });
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = score + ' / ' + activeQuestions.length;
+  const pct = Math.round((score / activeQuestions.length) * 100);
+  document.getElementById('final-percent').textContent = 'மதிப்பெண் சதவீதம்: ' + pct + '%';
+  if (pct >= 50) { playApplause(); launchConfetti(); }
+}
+
+function playApplause() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.08);
+      osc.stop(ctx.currentTime + i * 0.08 + 0.45);
+    });
+
+    for (let c = 0; c < 14; c++) {
+      const bufferSize = ctx.sampleRate * 0.08;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100 + Math.random() * 400;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.25;
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(ctx.currentTime + c * 0.09 + Math.random() * 0.03);
+    }
+  } catch (e) {}
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#f44336', '#e91e63', '#9c27b0', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'];
+  const pieces = [];
+  for (let i = 0; i < 90; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 10 + 6,
+      h: Math.random() * 6 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vy: Math.random() * 4 + 2,
+      vx: Math.random() * 4 - 2,
+      rot: Math.random() * 360
+    });
+  }
+
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+      p.y += p.vy;
+      p.x += p.vx;
+      p.rot += 5;
+    });
+    frames++;
+    if (frames < 110) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>

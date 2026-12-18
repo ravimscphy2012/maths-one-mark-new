@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>அரசு உயர்நிலைப் பள்ளி, பாலவாடி - 4. வடிவியல் வினாடி வினா</title>
+<style>
+  :root {
+    --primary: #1565c0;
+    --primary-dark: #0d47a1;
+    --accent: #ff8f00;
+    --bg: #f0f4f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --success: #2e7d32;
+    --error: #c62828;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    text-align: center;
+    padding: 18px 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+  header p { margin: 6px 0 0; font-size: 1rem; opacity: 0.95; }
+
+  .container { max-width: 1150px; margin: 25px auto; padding: 0 15px; }
+
+  .start-card {
+    background: var(--card);
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    text-align: center;
+  }
+  .start-card h2 { color: var(--primary-dark); margin-top: 0; }
+  .count-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .count-btn {
+    padding: 14px 10px;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .count-btn.active, .count-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .start-btn {
+    background: var(--success);
+    color: white;
+    border: none;
+    padding: 15px 35px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .start-btn:hover { background: #1b5e20; }
+
+  .quiz-layout {
+    display: none;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 850px) {
+    .quiz-layout { grid-template-columns: 1fr; }
+  }
+
+  .question-box {
+    background: var(--card);
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .lesson-badge {
+    background: #e3f2fd;
+    color: var(--primary-dark);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .shuffle-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .shuffle-btn:hover { background: #ef6c00; }
+
+  .q-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.8;
+    margin-bottom: 15px;
+  }
+  .diagram-box {
+    text-align: center;
+    margin: 12px 0 18px;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.9em;
+    margin: 0 3px;
+  }
+  .frac span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+  .frac span:last-child { padding: 0 3px; }
+
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn {
+    text-align: left;
+    padding: 14px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+  .opt-btn.correct { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: bold; }
+  .opt-btn.wrong { background: #fee2e2; border-color: var(--error); color: #7f1d1d; font-weight: bold; }
+  .opt-btn:disabled { cursor: default; }
+
+  .explanation-box {
+    display: none;
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #fffbeb;
+    border-left: 5px solid #f59e0b;
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+  .explanation-box strong { color: #b45309; }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    gap: 10px;
+  }
+  .nav-btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--primary);
+    color: white;
+  }
+  .nav-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .finish-btn { background: var(--success); }
+
+  .palette-box {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  }
+  .palette-box h3 { margin-top: 0; font-size: 1.05rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+  .score-summary {
+    display: flex;
+    justify-content: space-between;
+    background: #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .p-btn {
+    padding: 9px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .p-btn.current { outline: 3px solid var(--primary); }
+  .p-btn.p-correct { background: var(--success); color: white; border-color: var(--success); }
+  .p-btn.p-wrong { background: var(--error); color: white; border-color: var(--error); }
+
+  .result-card {
+    display: none;
+    background: var(--card);
+    max-width: 550px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  .result-card h2 { color: var(--primary-dark); }
+  .score-big { font-size: 2.5rem; font-weight: bold; color: var(--success); margin: 15px 0; }
+
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<header>
+  <h1>அரசு உயர்நிலைப் பள்ளி, பாலவாடி</h1>
+  <p>பத்தாம் வகுப்பு கணிதவியல் (பாடம் 4: வடிவியல்) - ஒரு மதிப்பெண் வினாக்கள்</p>
+</header>
+
+<div class="container">
+  <div class="start-card" id="start-screen">
+    <h2>பயிற்சி வினாக்களின் எண்ணிக்கையைத் தேர்ந்தெடுக்கவும்</h2>
+    <p>பாடம் 4 (வடிவியல்) - மொத்தமுள்ள 15 ஒரு மதிப்பெண் வினாக்களில் எத்தனை வினாக்கள் வேண்டும் என்பதைத் தேர்வு செய்யவும்:</p>
+    <div class="count-grid">
+      <button class="count-btn" onclick="selectCount(5, this)">5 வினாக்கள்</button>
+      <button class="count-btn active" onclick="selectCount(10, this)">10 வினாக்கள்</button>
+      <button class="count-btn" onclick="selectCount(15, this)">அனைத்தும் (15)</button>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">தேர்வைத் தொடங்கவும் ▶</button>
+  </div>
+
+  <div class="quiz-layout" id="quiz-screen">
+    <div class="question-box">
+      <div class="top-bar">
+        <span class="lesson-badge" id="lesson-tag">4. வடிவியல்</span>
+        <span style="font-weight:bold;" id="q-counter">வினா 1 / 15</span>
+        <button class="shuffle-btn" onclick="shuffleCurrentQuiz()">🔀 Shuffle (வினா &amp; விருப்பங்கள்)</button>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="diagram-box" id="diagram-box" style="display:none;"></div>
+      <div class="options-list" id="options-list"></div>
+      <div class="explanation-box" id="explanation-box"></div>
+      <div class="nav-buttons">
+        <button class="nav-btn" id="prev-btn" onclick="prevQuestion()">◀ முந்தைய வினா</button>
+        <button class="nav-btn" id="next-btn" onclick="nextQuestion()">அடுத்த வினா ▶</button>
+        <button class="nav-btn finish-btn" id="finish-btn" onclick="showResult()" style="display:none;">தேர்வை முடி ✔</button>
+      </div>
+    </div>
+
+    <div class="palette-box">
+      <h3>வினா எண் பட்டியல் (Question Palette)</h3>
+      <div class="score-summary">
+        <span style="color:var(--success);">✔ சரி: <span id="correct-count">0</span></span>
+        <span style="color:var(--error);">✘ தவறு: <span id="wrong-count">0</span></span>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <button class="nav-btn finish-btn" style="width:100%; margin-top:15px;" onclick="showResult()">மதிப்பெண் பட்டியல் காண்க</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="result-screen">
+    <h2>தேர்வு முடிவுகள்</h2>
+    <p>அரசு உயர்நிலைப் பள்ளி, பாலவாடி - 4. வடிவியல்</p>
+    <div class="score-big" id="final-score">0 / 15</div>
+    <p id="final-percent" style="font-size:1.2rem; font-weight:600;"></p>
+    <button class="start-btn" onclick="location.reload()">மீண்டும் பயிற்சி செய்க ↻</button>
+  </div>
+</div>
+
+<script>
+function frac(n, d) {
+  return '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
+}
+
+const svgQ4 = `<svg width="240" height="125" viewBox="0 0 240 125">
+  <polygon points="20,105 160,20 220,105" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"/>
+  <line x1="76" y1="71" x2="100" y2="105" stroke="#0f172a" stroke-width="2"/>
+  <text x="8" y="112" font-size="14" font-style="italic">P</text>
+  <text x="162" y="16" font-size="14" font-style="italic">Q</text>
+  <text x="223" y="112" font-size="14" font-style="italic">R</text>
+  <text x="64" y="65" font-size="14" font-style="italic">S</text>
+  <text x="95" y="120" font-size="14" font-style="italic">T</text>
+</svg>`;
+
+const svgQ8 = `<svg width="240" height="130" viewBox="0 0 240 130">
+  <polygon points="25,105 95,20 95,105" fill="#f9a8d4"/>
+  <polygon points="95,20 215,105 95,105" fill="#fef08a"/>
+  <polygon points="25,105 95,20 215,105" fill="none" stroke="#db2777" stroke-width="2"/>
+  <line x1="95" y1="20" x2="95" y2="105" stroke="#db2777" stroke-width="2"/>
+  <polyline points="88,28 95,35 103,26" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <polyline points="85,105 85,95 95,95" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <polyline points="95,95 105,95 105,105" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <text x="93" y="15" font-size="14" font-style="italic">A</text>
+  <text x="15" y="120" font-size="14" font-style="italic">B</text>
+  <text x="90" y="120" font-size="14" font-style="italic">D</text>
+  <text x="212" y="120" font-size="14" font-style="italic">C</text>
+</svg>`;
+
+const svgQ10 = `<svg width="250" height="125" viewBox="0 0 250 125">
+  <polygon points="20,105 225,15 225,105" fill="#bef264" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="180,45 225,15 225,105" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+  <polyline points="187,40 192,48 184,53" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  <text x="228" y="18" font-size="14" font-style="italic">P</text>
+  <text x="228" y="112" font-size="14" font-style="italic">Q</text>
+  <text x="8" y="112" font-size="14" font-style="italic">R</text>
+  <text x="166" y="48" font-size="14" font-style="italic">A</text>
+  <text x="193" y="56" font-size="12">90°</text>
+</svg>`;
+
+const svgQ14 = `<svg width="240" height="145" viewBox="0 0 240 145">
+  <circle cx="65" cy="72" r="45" fill="none" stroke="#0284c7" stroke-width="2"/>
+  <circle cx="65" cy="72" r="2.5" fill="#0f172a"/>
+  <line x1="45" y1="22" x2="210" y2="72" stroke="#db2777" stroke-width="2"/>
+  <line x1="45" y1="122" x2="210" y2="72" stroke="#db2777" stroke-width="2"/>
+  <line x1="110" y1="42" x2="110" y2="102" stroke="#0284c7" stroke-width="2"/>
+  <circle cx="78" cy="32" r="2.5" fill="#0f172a"/>
+  <circle cx="78" cy="112" r="2.5" fill="#0f172a"/>
+  <circle cx="110" cy="72" r="2.5" fill="#0f172a"/>
+  <text x="58" y="86" font-size="13" font-style="italic">O</text>
+  <text x="75" y="25" font-size="13" font-style="italic">P</text>
+  <text x="75" y="128" font-size="13" font-style="italic">Q</text>
+  <text x="108" y="36" font-size="13" font-style="italic">A</text>
+  <text x="108" y="118" font-size="13" font-style="italic">B</text>
+  <text x="115" y="76" font-size="13" font-style="italic">R</text>
+  <text x="212" y="82" font-size="13" font-style="italic">C</text>
+</svg>`;
+
+const svgQ15 = `<svg width="210" height="165" viewBox="0 0 210 165">
+  <circle cx="80" cy="85" r="55" fill="none" stroke="#16a34a" stroke-width="2"/>
+  <line x1="80" y1="30" x2="180" y2="30" stroke="#0284c7" stroke-width="2"/>
+  <polygon points="175,26 183,30 175,34" fill="#0284c7"/>
+  <line x1="80" y1="85" x2="80" y2="30" stroke="#db2777" stroke-width="2"/>
+  <line x1="80" y1="85" x2="127" y2="112" stroke="#db2777" stroke-width="2"/>
+  <line x1="80" y1="30" x2="127" y2="112" stroke="#db2777" stroke-width="2"/>
+  <path d="M 96,30 A 16,16 0 0,1 88,44" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+  <circle cx="80" cy="30" r="3" fill="#0f172a"/>
+  <circle cx="80" cy="85" r="3" fill="#0f172a"/>
+  <circle cx="127" cy="112" r="3" fill="#0f172a"/>
+  <text x="76" y="20" font-size="13" font-style="italic">P</text>
+  <text x="155" y="22" font-size="13" font-style="italic">R</text>
+  <text x="65" y="92" font-size="13" font-style="italic">O</text>
+  <text x="132" y="120" font-size="13" font-style="italic">Q</text>
+  <text x="98" y="47" font-size="12">60°</text>
+</svg>`;
+
+const allQuestions = [
+  {
+    lesson: "4. வடிவியல்",
+    q: frac("AB", "DE") + " = " + frac("BC", "FD") + " எனில், △ABC மற்றும் △EDF எப்பொழுது வடிவொத்தவையாக அமையும்?",
+    svg: "",
+    options: ["∠B = ∠E", "∠A = ∠D", "∠B = ∠D", "∠A = ∠F"],
+    ans: 2,
+    exp: "AB மற்றும் BC ஆகிய பக்கங்களுக்கு இடைப்பட்ட கோணம் ∠B; DE மற்றும் FD ஆகிய பக்கங்களுக்கு இடைப்பட்ட கோணம் ∠D. எனவே ∠B = ∠D."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "△LMN-யில் ∠L = 60°, ∠M = 50° மேலும், △LMN ~ △PQR எனில், ∠R-யின் மதிப்பு",
+    svg: "",
+    options: ["40°", "70°", "30°", "110°"],
+    ans: 1,
+    exp: "∠N = 180° - (60° + 50°) = 70°. △LMN ~ △PQR என்பதால் ∠R = ∠N = 70°."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "இருசமபக்க முக்கோணம் △ABC-யில் ∠C = 90° மற்றும் AC = 5 செ.மீ, எனில் AB ஆனது",
+    svg: "",
+    options: ["2.5 செ.மீ", "5 செ.மீ", "10 செ.மீ", "5√2 செ.மீ"],
+    ans: 3,
+    exp: "AC = BC = 5 செ.மீ. பிதாகரஸ் தேற்றப்படி AB = √(5<sup>2</sup> + 5<sup>2</sup>) = √50 = 5√2 செ.மீ."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "கொடுக்கப்பட்ட படத்தில் ST ∥ QR, PS = 2 செ.மீ மற்றும் SQ = 3 செ.மீ. எனில், △PQR-யின் பரப்பளவுக்கும் △PST-யின் பரப்பளவுக்கும் உள்ள விகிதம்",
+    svg: svgQ4,
+    options: ["25 : 4", "25 : 7", "25 : 11", "25 : 13"],
+    ans: 0,
+    exp: "PQ = PS + SQ = 2 + 3 = 5 செ.மீ. பரப்பளவுகளின் விகிதம் = PQ<sup>2</sup> : PS<sup>2</sup> = 5<sup>2</sup> : 2<sup>2</sup> = 25 : 4."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "இரு வடிவொத்த முக்கோணங்கள் △ABC மற்றும் △PQR-யின் சுற்றளவுகள் முறையே 36 செ.மீ மற்றும் 24 செ.மீ ஆகும். PQ = 10 செ.மீ எனில், AB-யின் நீளம்",
+    svg: "",
+    options: ["6" + frac(2, 3) + " செ.மீ", frac("10√6", 3) + " செ.மீ", "66" + frac(2, 3) + " செ.மீ", "15 செ.மீ"],
+    ans: 3,
+    exp: "சுற்றளவுகளின் விகிதம் = பக்கங்களின் விகிதம் ⇒ 36/24 = AB/10 ⇒ AB = (36 × 10)/24 = 15 செ.மீ."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "△ABC-யில் DE ∥ BC. AB = 3.6 செ.மீ, AC = 2.4 செ.மீ மற்றும் AD = 2.1 செ.மீ எனில், AE-யின் நீளம்",
+    svg: "",
+    options: ["1.4 செ.மீ", "1.8 செ.மீ", "1.2 செ.மீ", "1.05 செ.மீ"],
+    ans: 0,
+    exp: "தேல்ஸ் தேற்றப்படி AD/AB = AE/AC ⇒ 2.1/3.6 = AE/2.4 ⇒ AE = (2.1 × 2.4)/3.6 = 1.4 செ.மீ."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "△ABC-யில் AD ஆனது, ∠BAC-யின் இருசமவெட்டி. AB = 8 செ.மீ, BD = 6 செ.மீ மற்றும் DC = 3 செ.மீ எனில், பக்கம் AC-யின் நீளம்",
+    svg: "",
+    options: ["6 செ.மீ", "4 செ.மீ", "3 செ.மீ", "8 செ.மீ"],
+    ans: 1,
+    exp: "கோண இருசமவெட்டித் தேற்றப்படி AB/AC = BD/DC ⇒ 8/AC = 6/3 ⇒ AC = (8 × 3)/6 = 4 செ.மீ."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "கொடுக்கப்பட்ட படத்தில் ∠BAC = 90° மற்றும் AD ⊥ BC எனில்,",
+    svg: svgQ8,
+    options: ["BD · CD = BC<sup>2</sup>", "AB · AC = BC<sup>2</sup>", "BD · CD = AD<sup>2</sup>", "AB · AC = AD<sup>2</sup>"],
+    ans: 2,
+    exp: "△DBA ~ △DAC என்பதால் BD/AD = AD/CD ⇒ BD · CD = AD<sup>2</sup>."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "6 மீ மற்றும் 11 மீ உயரமுள்ள இரு கம்பங்கள் சமதளத் தரையில் செங்குத்தாக உள்ளன. அவற்றின் அடிகளுக்கு இடையேயுள்ள தொலைவு 12 மீ எனில் அவற்றின் உச்சிகளுக்கு இடையே உள்ள தொலைவு என்ன?",
+    svg: "",
+    options: ["13 மீ", "14 மீ", "15 மீ", "12.8 மீ"],
+    ans: 0,
+    exp: "உயரங்களின் வித்தியாசம் = 11 - 6 = 5 மீ. உச்சிகளுக்கு இடைப்பட்ட தொலைவு = √(12<sup>2</sup> + 5<sup>2</sup>) = √169 = 13 மீ."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "கொடுக்கப்பட்ட படத்தில், PR = 26 செ.மீ, QR = 24 செ.மீ, ∠PAQ = 90°, PA = 6 செ.மீ மற்றும் QA = 8 செ.மீ எனில் ∠PQR-ஐக் காண்க.",
+    svg: svgQ10,
+    options: ["80°", "85°", "75°", "90°"],
+    ans: 3,
+    exp: "PQ = √(6<sup>2</sup> + 8<sup>2</sup>) = 10 செ.மீ. இப்போது PQ<sup>2</sup> + QR<sup>2</sup> = 10<sup>2</sup> + 24<sup>2</sup> = 676 = 26<sup>2</sup> = PR<sup>2</sup>. எனவே ∠PQR = 90°."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "வட்டத்தின் தொடுகோடும் அதன் ஆரமும் செங்குத்தாக அமையும் இடம்",
+    svg: "",
+    options: ["மையம்", "தொடு புள்ளி", "முடிவிலி", "நாண்"],
+    ans: 1,
+    exp: "வட்டத்தின் எந்தவொரு புள்ளியிலும் வரையப்படும் தொடுகோடு, அப்புள்ளி வழிச் செல்லும் ஆரத்திற்குச் செங்குத்தாக அமையும்."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "வட்டத்தின் வெளிப்புறப் புள்ளியிலிருந்து வட்டத்திற்கு எத்தனை தொடுகோடுகள் வரையலாம்?",
+    svg: "",
+    options: ["ஒன்று", "இரண்டு", "முடிவற்ற எண்ணிக்கை", "பூஜ்ஜியம்"],
+    ans: 1,
+    exp: "வட்டத்திற்கு வெளியே உள்ள ஒரு புள்ளியிலிருந்து வட்டத்திற்கு இரண்டு தொடுகோடுகள் மட்டுமே வரைய முடியும்."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "O-வை மையமாக உடைய வட்டத்திற்கு, வெளியேயுள்ள புள்ளி P-யிலிருந்து வரையப்பட்ட தொடுகோடுகள் PA மற்றும் PB ஆகும். ∠APB = 70° எனில், ∠AOB-யின் மதிப்பு",
+    svg: "",
+    options: ["100°", "110°", "120°", "130°"],
+    ans: 1,
+    exp: "∠AOB + ∠APB = 180° ⇒ ∠AOB = 180° - 70° = 110°."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "படத்தில் O-வை மையமாக உடைய வட்டத்தின் தொடுகோடுகள் CP மற்றும் CQ ஆகும். ARB ஆனது வட்டத்தின் மீதுள்ள புள்ளி R வழியாகச் செல்லும் மற்றொரு தொடுகோடு ஆகும். CP = 11 செ.மீ மற்றும் BC = 7 செ.மீ, எனில் BR-யின் நீளம்",
+    svg: svgQ14,
+    options: ["6 செ.மீ", "5 செ.மீ", "8 செ.மீ", "4 செ.மீ"],
+    ans: 3,
+    exp: "CQ = CP = 11 செ.மீ. BQ = CQ - BC = 11 - 7 = 4 செ.மீ. வெளிப்புறப் புள்ளி B-லிருந்து தொடுகோடுகள் சமம் என்பதால் BR = BQ = 4 செ.மீ."
+  },
+  {
+    lesson: "4. வடிவியல்",
+    q: "படத்தில் உள்ளவாறு O-வை மையமாகக் கொண்ட வட்டத்தின் தொடுகோடு PR எனில், ∠POQ ஆனது",
+    svg: svgQ15,
+    options: ["120°", "100°", "110°", "90°"],
+    ans: 0,
+    exp: "∠OPR = 90° ⇒ ∠OPQ = 90° - 60° = 30°. OP = OQ என்பதால் ∠OQP = 30°. எனவே ∠POQ = 180° - (30° + 30°) = 120°."
+  }
+];
+
+let selectedCount = 10;
+let activeQuestions = [];
+let currentIndex = 0;
+let userAnswers = [];
+
+function selectCount(count, btn) {
+  selectedCount = count;
+  document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function prepareQuestion(qObj) {
+  const indexedOpts = qObj.options.map((text, idx) => ({ text: text, isCorrect: idx === qObj.ans }));
+  shuffleArray(indexedOpts);
+  return {
+    lesson: qObj.lesson,
+    q: qObj.q,
+    svg: qObj.svg,
+    options: indexedOpts.map(o => o.text),
+    ans: indexedOpts.findIndex(o => o.isCorrect),
+    exp: qObj.exp
+  };
+}
+
+function startQuiz() {
+  const pool = shuffleArray([...allQuestions]).slice(0, selectedCount);
+  activeQuestions = pool.map(prepareQuestion);
+  userAnswers = new Array(activeQuestions.length).fill(null);
+  currentIndex = 0;
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'grid';
+  updateScoreDisplay();
+  renderPalette();
+  renderQuestion();
+}
+
+function shuffleCurrentQuiz() {
+  const pool = shuffleArray([...allQuestions]).slice(0, selectedCount);
+  activeQuestions = pool.map(prepareQuestion);
+  userAnswers = new Array(activeQuestions.length).fill(null);
+  currentIndex = 0;
+  updateScoreDisplay();
+  renderPalette();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const item = activeQuestions[currentIndex];
+  document.getElementById('lesson-tag').textContent = item.lesson;
+  document.getElementById('q-counter').textContent = 'வினா ' + (currentIndex + 1) + ' / ' + activeQuestions.length;
+  document.getElementById('q-text').innerHTML = (currentIndex + 1) + '. ' + item.q;
+
+  const diagBox = document.getElementById('diagram-box');
+  if (item.svg) {
+    diagBox.style.display = 'block';
+    diagBox.innerHTML = item.svg;
+  } else {
+    diagBox.style.display = 'none';
+    diagBox.innerHTML = '';
+  }
+
+  const optContainer = document.getElementById('options-list');
+  optContainer.innerHTML = '';
+  const labels = ['(அ)', '(ஆ)', '(இ)', '(ஈ)'];
+
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = '<strong>' + labels[idx] + '</strong> <span>' + opt + '</span>';
+    btn.onclick = () => handleAnswer(idx);
+
+    if (userAnswers[currentIndex] !== null) {
+      btn.disabled = true;
+      if (idx === item.ans) btn.classList.add('correct');
+      if (idx === userAnswers[currentIndex] && idx !== item.ans) btn.classList.add('wrong');
+    }
+    optContainer.appendChild(btn);
+  });
+
+  const expBox = document.getElementById('explanation-box');
+  if (userAnswers[currentIndex] !== null && userAnswers[currentIndex] !== item.ans) {
+    expBox.style.display = 'block';
+    expBox.innerHTML = '<strong>சரியான விடை:</strong> ' + labels[item.ans] + ' ' + item.options[item.ans] + '<br><strong>விளக்கம்:</strong> ' + item.exp;
+  } else {
+    expBox.style.display = 'none';
+  }
+
+  document.getElementById('prev-btn').disabled = currentIndex === 0;
+  document.getElementById('next-btn').style.display = currentIndex === activeQuestions.length - 1 ? 'none' : 'inline-block';
+  document.getElementById('finish-btn').style.display = currentIndex === activeQuestions.length - 1 ? 'inline-block' : 'none';
+  updatePaletteHighlight();
+}
+
+function handleAnswer(selectedIdx) {
+  if (userAnswers[currentIndex] !== null) return;
+  userAnswers[currentIndex] = selectedIdx;
+  const isCorrect = selectedIdx === activeQuestions[currentIndex].ans;
+
+  if (isCorrect) {
+    playApplause();
+    launchConfetti();
+  }
+  updateScoreDisplay();
+  renderPalette();
+  renderQuestion();
+}
+
+function updateScoreDisplay() {
+  let c = 0, w = 0;
+  userAnswers.forEach((ans, i) => {
+    if (ans !== null) {
+      if (ans === activeQuestions[i].ans) c++;
+      else w++;
+    }
+  });
+  document.getElementById('correct-count').textContent = c;
+  document.getElementById('wrong-count').textContent = w;
+}
+
+function renderPalette() {
+  const grid = document.getElementById('palette-grid');
+  grid.innerHTML = '';
+  activeQuestions.forEach((_, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'p-btn';
+    btn.textContent = idx + 1;
+    if (userAnswers[idx] !== null) {
+      btn.classList.add(userAnswers[idx] === activeQuestions[idx].ans ? 'p-correct' : 'p-wrong');
+    }
+    if (idx === currentIndex) btn.classList.add('current');
+    btn.onclick = () => { currentIndex = idx; renderQuestion(); };
+    grid.appendChild(btn);
+  });
+}
+
+function updatePaletteHighlight() {
+  document.querySelectorAll('.p-btn').forEach((b, i) => {
+    b.classList.toggle('current', i === currentIndex);
+  });
+}
+
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function nextQuestion() { if (currentIndex < activeQuestions.length - 1) { currentIndex++; renderQuestion(); } }
+
+function showResult() {
+  let score = 0;
+  userAnswers.forEach((ans, i) => { if (ans === activeQuestions[i].ans) score++; });
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = score + ' / ' + activeQuestions.length;
+  const pct = Math.round((score / activeQuestions.length) * 100);
+  document.getElementById('final-percent').textContent = 'மதிப்பெண் சதவீதம்: ' + pct + '%';
+  if (pct >= 50) { playApplause(); launchConfetti(); }
+}
+
+function playApplause() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.08);
+      osc.stop(ctx.currentTime + i * 0.08 + 0.45);
+    });
+
+    for (let c = 0; c < 14; c++) {
+      const bufferSize = ctx.sampleRate * 0.08;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100 + Math.random() * 400;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.25;
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(ctx.currentTime + c * 0.09 + Math.random() * 0.03);
+    }
+  } catch (e) {}
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#f44336', '#e91e63', '#9c27b0', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800'];
+  const pieces = [];
+  for (let i = 0; i < 90; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 10 + 6,
+      h: Math.random() * 6 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vy: Math.random() * 4 + 2,
+      vx: Math.random() * 4 - 2,
+      rot: Math.random() * 360
+    });
+  }
+
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+      p.y += p.vy;
+      p.x += p.vx;
+      p.rot += 5;
+    });
+    frames++;
+    if (frames < 110) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
